@@ -55,8 +55,9 @@ class DiskManager:
         pending = list(requests)
         
         # Sort left and right of head
+        sequence.extend(r for r in pending if r == initial_head)
         left = sorted([r for r in pending if r < initial_head], reverse=True)
-        right = sorted([r for r in pending if r >= initial_head])
+        right = sorted([r for r in pending if r > initial_head])
         
         if direction == "Right":
             # Go right to boundary, then left
@@ -110,8 +111,9 @@ class DiskManager:
         
         pending = list(requests)
         
+        sequence.extend(r for r in pending if r == initial_head)
         left = sorted([r for r in pending if r < initial_head]) # ascending
-        right = sorted([r for r in pending if r >= initial_head]) # ascending
+        right = sorted([r for r in pending if r > initial_head]) # ascending
         
         if direction == "Right":
             # Right then jump to 0 and go right again
