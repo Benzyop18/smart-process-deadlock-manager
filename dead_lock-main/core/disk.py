@@ -133,7 +133,9 @@ class DiskManager:
                     
                 # Jump to left boundary
                 boundary_left = 0
-                sequence.append(boundary_left)
+                # The first request can record the wrap arrival.
+                if left[0] != boundary_left:
+                    sequence.append(boundary_left)
                 # Technically seek_count doesn't count the jump in some textbooks, but we'll include it or note it
                 seek_count += abs(boundary_left - current_head)
                 current_head = boundary_left
@@ -164,7 +166,9 @@ class DiskManager:
                     
                 # Jump to right boundary
                 boundary_right = self.max_tracks - 1
-                sequence.append(boundary_right)
+                # The first request can record the wrap arrival.
+                if right[0] != boundary_right:
+                    sequence.append(boundary_right)
                 seek_count += abs(boundary_right - current_head)
                 current_head = boundary_right
                 
