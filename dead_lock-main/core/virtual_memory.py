@@ -1,3 +1,8 @@
+def _validate_frames(frames):
+    if isinstance(frames, bool) or not isinstance(frames, int) or frames < 1:
+        raise ValueError("Frame count must be a positive integer")
+
+
 class VirtualMemoryManager:
     """
     Simulates Page Replacement Algorithms for Virtual Memory.
@@ -8,6 +13,7 @@ class VirtualMemoryManager:
 
     def calculate_fifo(self, reference_string, frames):
         """First-In, First-Out Page Replacement"""
+        _validate_frames(frames)
         memory = []
         page_faults = 0
         hits = 0
@@ -34,6 +40,7 @@ class VirtualMemoryManager:
 
     def calculate_lru(self, reference_string, frames):
         """Least Recently Used Page Replacement"""
+        _validate_frames(frames)
         memory = []
         page_faults = 0
         hits = 0
@@ -63,6 +70,7 @@ class VirtualMemoryManager:
 
     def calculate_optimal(self, reference_string, frames):
         """Optimal Page Replacement (Furthest in future)"""
+        _validate_frames(frames)
         memory = []
         page_faults = 0
         hits = 0
@@ -104,6 +112,7 @@ class VirtualMemoryManager:
 
     def calculate_clock(self, reference_string, frames):
         """Clock (Second-Chance) Page Replacement"""
+        _validate_frames(frames)
         memory = []
         use_bit = {}
         pointer = 0
