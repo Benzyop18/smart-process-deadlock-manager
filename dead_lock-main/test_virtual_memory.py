@@ -23,3 +23,10 @@ class FrameCapacityTests(unittest.TestCase):
                 result = run([1, 1, 2, 1], 1)
                 self.assertEqual(result["hits"], 1)
                 self.assertEqual(result["faults"], 3)
+
+    def test_optimal_looks_past_repeated_pages(self):
+        pages = [1, 2, 1, 3, 2, 1]
+        result = VirtualMemoryManager().calculate_optimal(iter(pages), 2)
+        self.assertEqual(result["steps"][3]["Frames"], [2, 3])
+        self.assertEqual(result["hits"], 2)
+        self.assertEqual(result["faults"], 4)

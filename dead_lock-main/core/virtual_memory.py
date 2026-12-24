@@ -1,3 +1,6 @@
+from collections import defaultdict, deque
+
+
 def _validate_frames(frames):
     if isinstance(frames, bool) or not isinstance(frames, int) or frames < 1:
         raise ValueError("Frame count must be a positive integer")
@@ -76,7 +79,18 @@ class VirtualMemoryManager:
         hits = 0
         steps = []
 
-        for i, curr_page in enumerate(reference_string):
+        # Keep only future positions so each next-use lookup is constant time.
+        pages = list(reference_string)
+        positions = defaultdict(deque)
+        for index, page in enumerate(pages):
+            positions[page].append(index)
+
+        def next_use(page):
+            remaining = positions[page]
+            return remaining[0] if remaining else len(pages)
+
+        for curr_page in pages:
+            positions[curr_page].popleft()
             status = "Miss"
             if curr_page in memory:
                 hits += 1
@@ -84,22 +98,7 @@ class VirtualMemoryManager:
             else:
                 page_faults += 1
                 if len(memory) >= frames:
-                    # Find furthest page in future
-                    furthest_idx = -1
-                    page_to_replace = None
-                    for mem_page in memory:
-                        try:
-                            future_idx = reference_string[i+1:].index(mem_page)
-                        except ValueError:
-                            # Not used again
-                            page_to_replace = mem_page
-                            break
-                        
-                        if future_idx > furthest_idx:
-                            furthest_idx = future_idx
-                            page_to_replace = mem_page
-                            
-                    memory.remove(page_to_replace)
+                    memory.remove(max(memory, key=next_use))
                 memory.append(curr_page)
                 
             steps.append({
