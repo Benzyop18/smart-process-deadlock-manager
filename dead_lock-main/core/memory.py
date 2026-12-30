@@ -166,15 +166,21 @@ class MemoryManager:
         def next_power_of_2(x):
             return 1 if x == 0 else 2**(x - 1).bit_length()
             
-        initial_size = next_power_of_2(initial_size)
-        
-        # Represent memory as a list of free lists keyed by sizes
-        self.blocks = [] # for visualization
-        
-        # We will track active nodes
-        # nodes = list of dict: {id, size, address, allocated, pid}
-        nodes = [{"id": "b_root", "size": initial_size, "address": 0, "allocated": False, "pid": None}]
-        
+        # Pack aligned power-of-two roots largest first, without padding the pool.
+        nodes = []
+        address = 0
+        while address < initial_size:
+            remaining = initial_size - address
+            size = 1 << (remaining.bit_length() - 1)
+            nodes.append({
+                "id": "b_root" if not address else f"b_root_{address}",
+                "size": size,
+                "address": address,
+                "allocated": False,
+                "pid": None,
+            })
+            address += size
+
         for req in requests:
             pid = req['pid']
             req_size = req['size']
