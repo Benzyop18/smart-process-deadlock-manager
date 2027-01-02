@@ -3,6 +3,8 @@ import pandas as pd
 import plotly.express as px
 import copy
 
+from core.memory import parse_memory_inputs
+
 def run_all_memory_algorithms(blocks, requests):
     from core.memory import MemoryManager
     results = {}
@@ -70,22 +72,6 @@ def render_memory_page(sim):
         st.write("**Process Requests (PID:Size, comma separated)**")
         req_input = st.text_input("Requests", value="p1:115, p2:500, p3:358, p4:200, p5:375")
         
-    # Parse blocks
-    try:
-        parsed_blocks = [int(b.strip()) for b in blocks_input.split(",") if b.strip().isdigit()]
-    except:
-        parsed_blocks = []
-        
-    # Parse requests
-    try:
-        parsed_requests = []
-        for r in req_input.split(","):
-            if ":" in r:
-                pid, size = r.split(":")
-                parsed_requests.append({"pid": pid.strip(), "size": int(size.strip())})
-    except:
-        parsed_requests = []
-        
     st.divider()
     
     st.subheader("Allocation Simulation")
@@ -98,7 +84,14 @@ def render_memory_page(sim):
         st.write("")
         run_btn = st.button("▶ Run Allocation", width="stretch", type="primary", key="btn_run_memory")
         
-    if run_btn and parsed_blocks and parsed_requests:
+    if run_btn:
+        try:
+            parsed_blocks, parsed_requests = parse_memory_inputs(blocks_input, req_input)
+        except ValueError as error:
+            st.error(str(error))
+            run_btn = False
+
+    if run_btn:
         mm.add_custom_blocks(parsed_blocks)
         
         if algo == "First Fit":
@@ -210,18 +203,9 @@ def render_memory_page(sim):
 
         if compare_btn:
             try:
-                comp_blocks = [int(b.strip()) for b in comp_blocks_input.split(",") if b.strip().isdigit()]
-                comp_reqs = []
-                for r in comp_req_input.split(","):
-                    if ":" in r:
-                        pid, size = r.split(":")
-                        comp_reqs.append({"pid": pid.strip(), "size": int(size.strip())})
-            except:
-                comp_blocks = []
-                comp_reqs = []
-                
-            if not comp_blocks or not comp_reqs:
-                st.warning("Please enter memory block and request data first.")
+                comp_blocks, comp_reqs = parse_memory_inputs(comp_blocks_input, comp_req_input)
+            except ValueError as error:
+                st.error(str(error))
             else:
                 results = run_all_memory_algorithms(comp_blocks, comp_reqs)
                 

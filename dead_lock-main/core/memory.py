@@ -240,3 +240,22 @@ class MemoryManager:
         self.blocks = nodes
         
         return {"logs": logs, "internal_frag": internal_frag, "algorithm": "Buddy System"}
+
+
+def parse_memory_inputs(blocks_text, requests_text):
+    """Validate the entire allocation workload before modifying memory."""
+    def size_kb(text, label):
+        text = text.strip()
+        if not text.isdecimal() or int(text) == 0:
+            raise ValueError(f"{label} must have a positive integer size in KB.")
+        return int(text)
+
+    blocks = [size_kb(value, f"Partition {i}")
+              for i, value in enumerate(blocks_text.split(","), 1)]
+    requests = []
+    for i, entry in enumerate(requests_text.split(","), 1):
+        pid, separator, size = entry.partition(":")
+        if not separator or not pid.strip():
+            raise ValueError(f"Request {i} must use PID:Size, for example p1:115.")
+        requests.append({"pid": pid.strip(), "size": size_kb(size, f"Request {i}")})
+    return blocks, requests

@@ -1,6 +1,6 @@
 import unittest
 
-from core.memory import MemoryManager
+from core.memory import MemoryManager, parse_memory_inputs
 
 
 class BuddyPoolTests(unittest.TestCase):
@@ -17,3 +17,20 @@ class BuddyPoolTests(unittest.TestCase):
         self.assertEqual(manager.total_free_space(), 0)
         layout = [(b["address"], b["size"]) for b in manager.blocks]
         self.assertEqual(layout, [(0, 512), (512, 128), (640, 128)])
+
+
+class MemoryInputTests(unittest.TestCase):
+    def test_spaces_and_order(self):
+        blocks, requests = parse_memory_inputs(" 64, 128", "a:16, b : 32")
+        self.assertEqual(blocks, [64, 128])
+        self.assertEqual(requests, [{"pid": "a", "size": 16}, {"pid": "b", "size": 32}])
+
+    def test_bad_partition_is_not_skipped(self):
+        for value in ("", "0", "-1", "abc"):
+            with self.assertRaisesRegex(ValueError, "Partition 2"):
+                parse_memory_inputs(f"64,{value},128", "p:1")
+
+    def test_bad_request_is_not_skipped(self):
+        for entry in ("", "p", ":4", "p:0", "p:-1", "p:1:2"):
+            with self.assertRaisesRegex(ValueError, "Request 2"):
+                parse_memory_inputs("64", f"a:1,{entry},b:2")
